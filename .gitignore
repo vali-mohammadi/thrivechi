@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# build
+lib/
+build/
+
+# misc
+.DS_Store
+*.log
+.env*
+
+# testing
+coverage/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# expo / rn
+.expo/
+dist/
+web-build/

@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: write
+  id-token: write
+  pull-requests: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    # Only run on the main repo (skip on forks)
+    if: github.repository == 'vali-mohammadi/health-pet'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # fetch full history for changesets
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+          # cache handled by pnpm action below
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Create Release Pull Request or Publish to npm
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          # This script is defined in package.json and will run `changeset publish`
+          # after version bumps.
+          publish: pnpm release
+          # Optional: create a GitHub release from the changelog
+          createGithubReleases: true
+          commit: "chore(release): version packages"
+          title: "chore(release): version packages"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # For trusted publishing (recommended), do NOT set NPM_TOKEN.
+          # See docs/RELEASE.md for setup instructions.
+          # NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish (manual fallback with provenance)
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          echo "Packages published: ${{ steps.changesets.outputs.publishedPackages }}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_OPTIONS: --enable-source-maps
+
+# Alternative simple publish job (if not using changesets action for publish step):
+#   publish:
+#     needs: [release] # or separate
+#     runs-on: ubuntu-latest
+#     permissions:
+#       id-token: write
+#       contents: read
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: pnpm/action-setup@v4
+#       - uses: actions/setup-node@v4
+#         with:
+#           node-version: 20
+#           registry-url: https://registry.npmjs.org
+#       - run: pnpm install --frozen-lockfile
+#       - run: pnpm build
+#       - run: npm publish --provenance --access public
+#         env:
+#           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
