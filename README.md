@@ -1,327 +1,114 @@
-# Thrivechi
+# snuglet
 
-> A beautiful, cross-platform React + React Native component that turns health data into an emotionally engaging "anti-tamagotchi" companion.
+A React Native component that shows a health value (0 to 100) as a small mascot face inside a progress ring.
 
-[![npm version](https://img.shields.io/npm/v/thrivechi.svg)](https://www.npmjs.com/package/thrivechi)
-[![npm downloads](https://img.shields.io/npm/dm/thrivechi.svg)](https://www.npmjs.com/package/thrivechi)
-[![CI](https://img.shields.io/github/actions/workflow/status/vali-mohammadi/thrivechi/ci.yml)](https://github.com/vali-mohammadi/thrivechi/actions)
+> The package is currently named `thrivechi` in code (`package.json`, imports, and the component name).
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
----
+## What it does
 
-## What is it?
+Higher values give a fuller ring, a bigger smile, and a greener color. Lower values give a flat or slightly frowning mouth and a red ring. The mascot rewards good numbers and never shows a "dead" state, which is the idea behind "anti-tamagotchi".
 
-**Thrivechi** is a production-ready, animated health companion component extracted from the CheckApp wellness experience.
-
-Instead of a fragile tamagotchi that punishes you for missing a day, this pet **thrives** the better you take care of yourself. Good habits visibly improve its mood, color, and energy. Neglect is reflected gently — never shaming, always encouraging.
-
-Perfect for:
-- Health & wellness apps
-- Fitness trackers
-- Mental health & mindfulness tools
-- Habit-building products
-- Any experience where you want to make abstract metrics feel alive and personal
-
-## Why "anti-tamagotchi"?
-
-Traditional virtual pets die or become sad when ignored. 
-
-The anti-tamagotchi flips the script:
-
-- Positive reinforcement: better health data → happier, healthier-looking pet
-- Emotional connection without guilt
-- Turns boring stats (heart rate, sleep, scans, etc.) into something users *care* about seeing improve
-
-> "Most wellness apps punish you for missing a day. CheckApp's pet companion works the opposite way: neglect your health and the pet's state reflects it, but improve your habits and it visibly thrives."
+| Value  | Level | Default color |
+|--------|-------|---------------|
+| 0-29   | low   | `#ef4444` |
+| 30-69  | mid   | `#f59e0b` |
+| 70-100 | high  | `#22c55e` |
 
 ## Installation
 
-```bash
-npm install thrivechi
-# or
-yarn add thrivechi
-# or
-pnpm add thrivechi
-```
-
-### Peer dependencies (React Native)
+Not published to npm yet. Clone the repo and build it:
 
 ```bash
-npm install @rive-app/react-native react-native-reanimated
+git clone https://github.com/vali-mohammadi/thrivechi.git
+cd thrivechi
+npm install
+npm run build
 ```
 
-> Web builds use a lightweight SVG + CSS animation fallback by default.
+Peer dependencies: `react` (>=18), `react-native` (>=0.76), `react-native-svg` (>=12).
 
 ## Quick Start
 
-### React (Web / Next.js / Vite)
-
 ```tsx
-import { HealthPet } from 'thrivechi';
+import { Thrivechi } from 'thrivechi';
 
-export default function Dashboard() {
-  return (
-    <HealthPet
-      healthScore={82}
-      mood="happy"
-      zones={{
-        head: 2,
-        chest: 3,
-        abdomen: 2,
-        back: 1,
-        arms: 3,
-        legs: 2,
-      }}
-      size="lg"
-      onPetThrive={() => console.log('Pet loved the improvement!')}
-    />
-  );
+export default function Screen() {
+  return <Thrivechi value={72} size={160} showValue={false} />;
 }
 ```
 
-### React Native (Expo / bare)
+`Thrivechi` is also the default export. The component is React Native only; it is built on `react-native` and `react-native-svg`.
 
-```tsx
-import { HealthPet } from 'thrivechi/native';
-
-export default function CompanionScreen() {
-  return (
-    <HealthPet
-      healthScore={65}
-      mood="thinking"
-      zones={{ head: 1, chest: 2 }}
-      size={280}
-      animated
-    />
-  );
-}
-```
-
-## Props API
-
-| Prop              | Type                                      | Default     | Description |
-|-------------------|-------------------------------------------|-------------|-------------|
-| `healthScore`     | `number` (0–100)                          | `50`        | Overall vitality. Drives global energy, sparkle intensity, and base tint strength. |
-| `zones`           | `Partial<Record<Zone, HealthLevel>>`      | `{}`        | Per-body-zone health. See types below. |
-| `mood`            | `Mood`                                    | `'idle'`    | Current emotional state / animation preset. |
-| `size`            | `'sm' \| 'md' \| 'lg' \| number`          | `'md'`      | Visual size (preset or pixel width). |
-| `animated`        | `boolean`                                 | `true`      | Enable/disable all motion and transitions. |
-| `onMoodChange`    | `(mood: Mood) => void`                    | —           | Fires when internal mood transitions. |
-| `onPetThrive`     | `(newHealth: number) => void`             | —           | Fires when health crosses a positive threshold (great for confetti / sound). |
-| `onPetDecline`    | `(newHealth: number) => void`             | —           | Fires on negative health movement. |
-| `theme`           | `ThemeConfig`                             | `defaultTheme` | Full control over colors and motion. |
-| `riveAsset`       | `string \| RiveAsset` (RN only)           | bundled     | Custom `.riv` asset (advanced). |
-| `ariaLabel`       | `string`                                  | `'Health companion'` | Accessibility label. |
-| `style` / `className` | `ViewStyle \| CSSProperties`            | —           | Platform-appropriate styling override. |
-
-### Types
+## Props
 
 ```ts
-type Zone = 'head' | 'chest' | 'abdomen' | 'back' | 'arms' | 'legs';
-type HealthLevel = 0 | 1 | 2 | 3; // neutral | healthy | warning | critical
-
-type Mood =
-  | 'idle'
-  | 'happy'
-  | 'thinking'
-  | 'sad'
-  | 'excited'
-  | 'sleeping';
-
-interface ThemeConfig {
-  colors?: {
-    neutral?: string;   // default: #55C5BC
-    healthy?: string;   // #04BB34
-    warning?: string;   // #FF8C00
-    critical?: string;  // #C75100
-    background?: string;
-  };
-  animation?: {
-    transitionDuration?: number; // ms
-    reducedMotion?: boolean;
+interface ThrivechiProps {
+  value: number;
+  size?: number;
+  strokeWidth?: number;
+  showValue?: boolean;
+  animated?: boolean;
+  label?: string;
+  theme?: {
+    low?: string;
+    mid?: string;
+    high?: string;
+    bg?: string;
   };
 }
 ```
 
-## Customization
+| Prop          | Type      | Default    | Description |
+|---------------|-----------|------------|-------------|
+| `value`       | `number`  | required   | Health value. Clamped to 0-100. |
+| `size`        | `number`  | `120`      | Width and height in pixels. |
+| `strokeWidth` | `number`  | `10`       | Ring thickness. Also scales the mouth stroke. |
+| `showValue`   | `boolean` | `true`     | Show the rounded percentage label. See the known issue below. |
+| `animated`    | `boolean` | `true`     | Scales the whole mascot with the value (0.92 to 1.08). There is no transition animation. |
+| `label`       | `string`  | `'Health'` | Accessibility label. |
+| `theme`       | object    | see above  | Overrides for `low`, `mid`, `high` (ring and face colors) and `bg` (background ring, default `#e5e7eb`). |
+
+The root view has `accessibilityRole="progressbar"` and reports the value as `0` to `100`.
+
+### Known issue
+
+With `showValue` on, the label is a string rendered directly inside a `View`. React Native requires strings to be inside `<Text>`, so keep `showValue={false}` until this is fixed.
 
 ### Theming
 
-Override the four health-state colors (applied as gentle tints over the translucent body):
-
 ```tsx
-<HealthPet
-  theme={{
-    colors: {
-      healthy: '#22C55E',
-      warning: '#F59E0B',
-      critical: '#EF4444',
-    },
-  }}
+<Thrivechi
+  value={40}
+  theme={{ low: '#dc2626', mid: '#d97706', high: '#16a34a', bg: '#f3f4f6' }}
 />
 ```
 
-Web also supports CSS custom properties:
+## Exports
 
-```css
-:root {
-  --healthpet-neutral: #55c5bc;
-  --healthpet-healthy: #04bb34;
-}
+```ts
+import { Thrivechi, type ThrivechiProps } from 'thrivechi'; // named
+import Thrivechi from 'thrivechi';                          // default (same component)
 ```
 
-### Sizes
+## Example
 
-```tsx
-<HealthPet size="sm" />   {/* compact avatar */}
-<HealthPet size="lg" />   {/* hero / full screen */}
-<HealthPet size={320} />  {/* exact pixels */}
-```
-
-### Animation & Motion
-
-- All animations respect `prefers-reduced-motion`.
-- Pass `animated={false}` for static or low-power mode.
-- Advanced: control transition timing via `theme.animation.transitionDuration`.
-- On React Native, mood and zone changes are driven by Rive inputs for buttery 60fps performance.
-
-### Using a Custom Rive File (React Native)
-
-```tsx
-import didiRiv from './assets/didi.riv';
-
-<HealthPet riveAsset={didiRiv} mood="excited" zones={{...}} />
-```
-
-## Examples Gallery
-
-### Thriving User
-
-```tsx
-<HealthPet
-  healthScore={94}
-  mood="excited"
-  zones={{ head: 3, chest: 3, abdomen: 3, back: 3, arms: 3, legs: 3 }}
-/>
-```
-
-### Mixed / Needs Attention
-
-```tsx
-<HealthPet
-  healthScore={47}
-  mood="thinking"
-  zones={{ head: 2, chest: 1, abdomen: 0, back: 2, arms: 1, legs: 2 }}
-/>
-```
-
-### Low Energy / Gentle Nudge
-
-```tsx
-<HealthPet healthScore={28} mood="sad" />
-```
-
-### Interactive Example (with state)
-
-```tsx
-function Companion() {
-  const [score, setScore] = useState(55);
-  const [mood, setMood] = useState<'idle' | 'happy'>('idle');
-
-  const logGoodHabit = () => {
-    const next = Math.min(100, score + 18);
-    setScore(next);
-    setMood('happy');
-  };
-
-  return (
-    <>
-      <HealthPet healthScore={score} mood={mood} onPetThrive={() => { /* celebrate */ }} />
-      <button onClick={logGoodHabit}>Log healthy action</button>
-    </>
-  );
-}
-```
-
-See the Storybook / docs site (coming soon) for live interactive demos.
+`example/App.tsx` is a demo screen with -10 / +10 buttons that change the value. It imports the component from `../src`, so it is not a standalone app. Copy it into a React Native or Expo project to run it.
 
 ## Contributing
 
-We welcome contributions from the community!
+1. Fork and clone the repo.
+2. `npm install`
+3. Edit the component in `src/Thrivechi.tsx`.
+4. `npm run typecheck` to check types.
+5. `npm run build` to build `lib/` with react-native-builder-bob.
+6. Open a pull request.
 
-1. Fork the repo
-2. `pnpm install`
-3. `pnpm dev` (starts web + RN examples under `examples/`)
-4. Make your change + add tests/stories
-5. `pnpm test && pnpm lint`
-6. Open a PR
+`package.json` also defines `npm run lint`, `npm test`, `npm run test:ci`, and `npm run clean`. The repo has no ESLint config and no test files yet, so lint and test do not run meaningfully today.
 
-Please follow the existing code style and include updates to both web and native implementations where relevant.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
-
-## CI & Releases
-
-All PRs run the following checks via GitHub Actions (see [.github/workflows/ci.yml](.github/workflows/ci.yml)):
-
-- **Lint**, **Typecheck**, **Test** (matrix across Node 18/20/22), **Build**
-
-We use **Changesets** for releases:
-
-- Add a changeset with `pnpm changeset` when your change is user-facing.
-- Merging to `main` may open a "Version Packages" PR.
-- Merging the version PR publishes to npm (with provenance).
-
-Full process, trusted publishing setup, and manual steps: see [docs/RELEASE.md](docs/RELEASE.md).
+Bugs and feature requests: use the [issue tracker](https://github.com/vali-mohammadi/thrivechi/issues).
 
 ## License
 
-MIT © [[Your Name / Org]]
-
----
-
-## Short API Reference
-
-**Main export**
-
-```ts
-// Web
-export { HealthPet } from 'thrivechi';
-
-// React Native
-export { HealthPet } from 'thrivechi/native';
-```
-
-**Full component signature (simplified)**
-
-```ts
-function HealthPet(props: {
-  healthScore?: number;
-  zones?: Partial<Record<Zone, HealthLevel>>;
-  mood?: Mood;
-  size?: Size;
-  animated?: boolean;
-  theme?: ThemeConfig;
-  onPetThrive?: (health: number) => void;
-  onPetDecline?: (health: number) => void;
-  // + platform style props
-}): JSX.Element;
-```
-
-**Utility helpers** (exported)
-
-```ts
-import { 
-  getOverallHealthFromZones, 
-  getMoodFromHealthScore,
-  defaultTheme 
-} from 'thrivechi';
-```
-
-Full TypeScript definitions are included and exported.
-
----
-
-Built with ❤️ as an open-source extraction from real production wellness work.
-
-For issues, feature requests, or commercial support, open an issue or reach out on GitHub.
+MIT, Vali Ollah Mohammadi
